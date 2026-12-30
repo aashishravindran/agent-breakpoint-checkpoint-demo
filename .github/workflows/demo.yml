@@ -1,0 +1,23 @@
+name: Demo
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          version: "0.13.15"
+      - run: uv sync --locked
+      - run: uv run --locked ruff check && uv run --locked ruff format --check
+      - run: uv run --locked python -m pytest -q
+      - run: uv run --locked python demo.py
+      - name: Require rejection of broken upgrade
+        run: |
+          status=0
+          uv run --locked python demo.py --gate broken || status=$?
+          test "$status" = 1
+      - run: uv run --locked python demo.py --gate fixed
