@@ -1,6 +1,6 @@
 # Agent Breakpoint developer examples
 
-Run deterministic local applications through the **published Agent Breakpoint 0.2.0** development harness. No API keys, paid model calls or external business services. Each example has its own application, tests, walkthrough, dependencies and lockfile. The root is an index; install only the workflow you choose.
+Run deterministic local applications through the **published Agent Breakpoint 0.3.0** development harness. No API keys, paid model calls or external business services. Each example has its own application, tests, walkthrough, dependencies and lockfile. The root is an index; install only the workflow you choose.
 
 | Workflow | Framework version | Demonstrates | Entry point / limitation |
 | --- | --- | --- | --- |
@@ -22,7 +22,15 @@ uv run --locked agent-breakpoint record --no-matrix -s bad
 uv run --locked python -m pytest -q
 ```
 
-The leaf README also shows the normal application run and a short terminal walkthrough. The two records are real baseline grades: good is Tolerated, bad is Failed silently. Both record commands exit 0 in release 0.2.0; **pytest assertions gate correctness**. The bad input is a pre-seeded expected-negative fixture, so default CI stays green. These baseline-only examples do not claim fault-tolerance coverage.
+The leaf README also shows the normal application run and a short terminal walkthrough. The two records are real baseline grades: good is Tolerated, bad is Failed silently. Both record commands exit 0 in release 0.3.0; **pytest assertions gate correctness**. The bad input is a pre-seeded expected-negative fixture, so default CI stays green. These baseline-only examples do not claim fault-tolerance coverage.
+
+## Upgrading to 0.3.0
+
+Reviewed upstream [release commit 745c923](https://github.com/aashishravindran/agent-breakpoint/commit/745c92364383c447a920ceba3ccfcc597a87d5c4) and the [published PyPI release](https://pypi.org/project/agent-breakpoint/0.3.0/). All five dependency sets and lockfiles use 0.3.0; existing framework versions are retained.
+
+The release stops counting untriggered faults as passes and blocks fault gates when nothing was tested. Our introductory examples intentionally select zero fault cells: `record --no-matrix` still exits 0, but `quick` exits 1 with `nothing_tested`, even for the good baseline. Tests explicitly require this blocker and the pytest helper's rejection. CI also verifies the real CLI exit and JSON gate with `--seed 42`; setting a seed does not create fault coverage.
+
+Other upstream additions include 12 faults (60 total), replayable fault seeds, simultaneous faults, an unconfirmed claim, coverage-drop gates, framework startup diagnostics, and optional OpenTelemetry. These examples do not exercise those optional integrations. The custom checkpoint experiment continues to verify durable effects independently.
 
 ## The supporting checkpoint lesson
 

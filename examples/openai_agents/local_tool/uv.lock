@@ -4,7 +4,7 @@ requires-python = "==3.12.*"
 
 [[package]]
 name = "agent-breakpoint"
-version = "0.2.0"
+version = "0.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
@@ -14,9 +14,9 @@ dependencies = [
     { name = "starlette" },
     { name = "uvicorn" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cf/1d/cdf53ffbb2737f5902cd21fc30a409e04624d499034f004d72233bc9ac43/agent_breakpoint-0.2.0.tar.gz", hash = "sha256:c68ebd367f2942af37f540f7795d5425c1dd29aaf0ed6065aa7ab8985f0e2e10", size = 115288, upload-time = "2026-12-30T05:21:13.898Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/08/cd/fe4f395ad3953cd6607e5171b2c1c59242470bed8bef497c3e773c7a97cb/agent_breakpoint-0.3.0.tar.gz", hash = "sha256:57b928c3616f8ef38055e24d65aac01dee953ac875329ad46d698576681563bc", size = 134089, upload-time = "2026-12-31T03:01:37.706Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/da/a6/36283d2b83f2985c113a82ee7eaee1e38f25da17f968603039247ec6ab28/agent_breakpoint-0.2.0-py3-none-any.whl", hash = "sha256:b6bbe6a8897757593b845ec005f5d849962ece0645e6f741deb50f7061cc1604", size = 150048, upload-time = "2026-12-30T05:21:12.674Z" },
+    { url = "https://files.pythonhosted.org/packages/f7/28/102683f8bf739d3c974349173419294241e0e97c59641a4691c0066fcbf8/agent_breakpoint-0.3.0-py3-none-any.whl", hash = "sha256:ea448585d52d72f3afbf903f07403d55acb82475e09700c5ede2e192827bd0ef", size = 171283, upload-time = "2026-12-31T03:01:36.464Z" },
 ]
 
 [[package]]
@@ -67,7 +67,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "agent-breakpoint", specifier = "==0.2.0" },
+    { name = "agent-breakpoint", specifier = "==0.3.0" },
     { name = "openai-agents", specifier = "==0.30.0" },
 ]
 

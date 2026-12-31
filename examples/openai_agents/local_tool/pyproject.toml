@@ -2,7 +2,7 @@
 name = "breakpoint-openai-agents-local-tool"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
-dependencies = ["agent-breakpoint==0.2.0", "openai-agents==0.30.0"]
+dependencies = ["agent-breakpoint==0.3.0", "openai-agents==0.30.0"]
 
 [dependency-groups]
 dev = ["pytest==9.2.0", "ruff==0.17.8"]

@@ -11,7 +11,7 @@ uv sync --locked
 uv run --locked python demo.py
 ```
 
-Tested on Linux with CPython 3.12.16, uv 0.13.15, [Agent Breakpoint 0.2.0](https://pypi.org/project/agent-breakpoint/0.2.0/), LangGraph 1.3.6 and langgraph-checkpoint-sqlite 3.2.0.
+Validated locally on macOS with CPython 3.12.13, uv 0.11.24, [Agent Breakpoint 0.3.0](https://pypi.org/project/agent-breakpoint/0.3.0/), LangGraph 1.3.6 and langgraph-checkpoint-sqlite 3.2.0.
 
 ## A one-minute walkthrough
 

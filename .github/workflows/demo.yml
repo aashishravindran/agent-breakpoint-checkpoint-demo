@@ -28,6 +28,13 @@ jobs:
           uv run --locked python app.py .local-demo | tee reports/normal.txt
           uv run --locked agent-breakpoint record --no-matrix -s good | tee reports/good.txt
           uv run --locked agent-breakpoint record --no-matrix -s bad | tee reports/bad.txt
+      - name: Require an empty fault matrix to fail its gate (0.3.0)
+        shell: bash
+        run: |
+          status=0
+          uv run --locked agent-breakpoint quick -s good --seed 42 --no-incremental --json reports/empty-matrix.json > reports/empty-matrix.txt 2>&1 || status=$?
+          test "$status" = 1
+          uv run --locked python -c 'import json; m = json.load(open("reports/empty-matrix.json")); assert m["fault_seed"] == 42; assert m["cells"] == []; assert m["gate"]["passed"] is False; assert [b["kind"] for b in m["gate"]["blockers"]] == ["nothing_tested"]'
       - name: Assert actual baseline grades and output contracts
         run: uv run --locked python -m pytest -q --junitxml=reports/pytest.xml
       - uses: actions/upload-artifact@v4

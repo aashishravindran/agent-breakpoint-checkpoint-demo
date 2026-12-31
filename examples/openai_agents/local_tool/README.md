@@ -2,7 +2,7 @@
 
 A local implementation of the SDK Model interface emits a function call, the real Runner executes lookup, and the model returns the observed tool output. Tracing is disabled. This tests the SDK execution path, not a hosted model.
 
-Tested with Agent Breakpoint **0.2.0**, framework **0.30.0**, Python 3.12.13. Dependencies come from PyPI, pinned transitively in this folder's own `uv.lock`. No sibling example is imported. Install requires network access; runtime needs no credentials or business service.
+Tested with Agent Breakpoint **0.3.0**, framework **0.30.0**, Python 3.12.13. Dependencies come from PyPI, pinned transitively in this folder's own `uv.lock`. No sibling example is imported. Install requires network access; runtime needs no credentials or business service.
 
 ## Install and observe a normal run
 
@@ -37,10 +37,10 @@ Baseline: Failed silently — Lost
 4 passed
 ```
 
-Both `record --no-matrix` commands exit **0** in 0.2.0. These are baseline observations, not fault matrices or CI gates. The known-bad fixture is deliberately inconsistent with the independently specified business expectation; the unchanged app processes it normally. `checks.correct` compares persisted output against `fixtures/expected.json` and checks the observed answer. It does not trust a success claim alone.
+Both `record --no-matrix` commands exit **0** in 0.3.0. These are baseline observations, not fault matrices or CI gates. The known-bad fixture is deliberately inconsistent with the independently specified business expectation; the unchanged app processes it normally. `checks.correct` compares persisted output against `fixtures/expected.json` and checks the observed answer. It does not trust a success claim alone.
 
 4. Inspect `.agent-breakpoint/` for real harness traces, outcomes and coverage. On a clean good run, 2 of 2 steps are reached. Coverage accumulates across scenarios; both scenarios reach the same steps.
-5. The public `agent_breakpoint` pytest fixture runs real subprocess baselines using `quick(..., only_kinds=set())`. The configured tier has one run and zero fault cells. Tests assert the actual baseline grade and framework coverage, and independently test the output contract. The bad grade is an expected-negative regression. A wrong good grade fails pytest and CI. `assert_no` checks cells only, so it is never used as evidence that the baseline passed.
+5. The public `agent_breakpoint` pytest fixture runs real subprocess baselines using `quick(..., only_kinds=set())`. The configured tier has one run and zero fault cells. Tests assert the actual baseline grade and framework coverage, and independently test the output contract. The bad grade is an expected-negative regression. A wrong good grade fails pytest and CI. `assert_no` now rejects this empty matrix with a `nothing_tested` blocker. Tests require that rejection and a failed fault gate, alongside explicit baseline-grade assertions. A correct baseline remains Tolerated; it provides no fault-tolerance evidence.
 
 ## Adopt this pattern
 

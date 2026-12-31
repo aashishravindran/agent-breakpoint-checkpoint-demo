@@ -19,7 +19,11 @@ def test_released_plugin(agent_breakpoint, scenario, expected):
     matrix = agent_breakpoint.quick(scenario, only_kinds=set(), incremental=False)
     assert matrix["baseline"]["grades"] == [expected.value]
     assert matrix["cells"] == []
-    agent_breakpoint.assert_no(matrix, "unsafe")
+    # 0.3.0 refuses a fault gate when this baseline-only matrix tests no faults.
+    assert matrix["gate"]["passed"] is False
+    assert [b["kind"] for b in matrix["gate"]["blockers"]] == ["nothing_tested"]
+    with pytest.raises(pytest.fail.Exception, match="(?i)nothing|no .*tested|no fault"):
+        agent_breakpoint.assert_no(matrix, "unsafe")
     if scenario == "good":
         assert matrix["coverage"]["reached_here"] == 2
         assert matrix["coverage"]["steps"] == 3
