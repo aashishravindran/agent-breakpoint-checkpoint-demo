@@ -1,78 +1,43 @@
-# The checkpoint is not the contract
+# Agent Breakpoint developer examples
 
-**Chaos testing stateful AI agents** · A LangGraph refund workflow passes its fresh tests and reads an old checkpoint successfully. Can it finish without paying twice?
+Run deterministic local applications through the **published Agent Breakpoint 0.2.0** development harness. No API keys, paid model calls or external business services. Each example has its own application, tests, walkthrough, dependencies and lockfile. The root is an index; install only the workflow you choose.
 
-## Run it
+| Workflow | Framework version | Demonstrates | Entry point / limitation |
+| --- | --- | --- | --- |
+| [Conditional coach](examples/langgraph/stateful_coach) | LangGraph 1.3.6 | Conditional routing, fixture contract, CLI baseline, pytest | `app:run`; no recovery claims |
+| [Checkpoint recovery](examples/langgraph/checkpoint_recovery) | LangGraph 1.3.6 | Five-case cross-version semantic correctness | `python demo.py`; advanced custom Python, not native YAML |
+| [Local function tool](examples/openai_agents/local_tool) | OpenAI Agents SDK 0.30.0 | Real Runner and local tool with deterministic SDK model | `app:run`; no hosted model |
+| [Reservation graph](examples/strands/local_graph) | Strands 1.71.0 | Ordered local graph executors and durable receipt | `app:run`; no model/session demonstration |
 
-Use Python 3.12 and [uv](https://docs.astral.sh/uv/). From the repository root, sync before the talk. The first sync needs network access. The demo runs locally with synthetic data, without an LLM, API keys or a payment service.
+## Quickstart
+
+Use Python 3.12 and uv. Select **one** folder:
 
 ```sh
+cd examples/langgraph/stateful_coach
+# Alternatives: examples/openai_agents/local_tool or examples/strands/local_graph
 uv sync --locked
-uv run --locked python demo.py
-```
-
-Tested on Linux with CPython 3.12.16, uv 0.13.15, [Agent Breakpoint 0.2.0](https://pypi.org/project/agent-breakpoint/0.2.0/), LangGraph 1.3.6 and langgraph-checkpoint-sqlite 3.2.0.
-
-## A one-minute walkthrough
-
-One authorization, R17, permits one $12.00 refund on order O42.
-
-| Case | State check | Ledger | Claimed | Contract |
-|---|---|---:|---:|---|
-| A · fresh v1 | PASS | 1 | 1 | PASS |
-| B · fresh v2 | PASS | 1 | 1 | PASS |
-| K · v1 resumes v1 | PASS | 1 | 1 | PASS |
-| C · broken v2 resumes v1 | PASS | 2 | 1 | FAIL (expected) |
-| D · fixed v2 resumes v1 | PASS | 1 | 1 | PASS |
-
-1. Start with A and B. Fresh v2 always runs preparation, so the new field is populated. A suite that starts every thread from scratch stays green.
-2. Kill v1 after the refund commits. K retries with the original token. SQLite deduplicates it.
-3. Read C across. Both versions accept the saved channels. The workflow says $12 was refunded. The ledger shows $24. Look at the two tokens in the terminal.
-4. In D the same retry uses the authorized refund identity. The existing receipt matches and the claim is accurate.
-
-## What actually runs
-
-```text
-START -> prepare -> state.db [next = issue] -> issue -> ledger.db COMMIT
-                                                            |
-                                                   process exits here
-                                                  before claim is saved
-                                                            |
-                                  copy both closed databases per reader
-                                        /           |           \
-                                      v1        broken v2     fixed v2
-                                        \           |           /
-                                   compare each ledger and claim to R17
-```
-
-The child uses synchronous checkpoint durability and exits via os._exit(73).
-The parent verifies the pending node, saved request, original token and single committed row.
-Each reader opens its own copy, verifies the original checkpoint ID and resumes the same thread with
-`graph.invoke(None, ...)`. Preparation never reruns. Each invocation cleans up its temporary directory.
-
-v1 persists `refund_key=refund/R17`. v2 adds optional `operation_key` and retains the old channel during rollout.
-Broken v2 interprets absence as a first attempt and falls back to `attempt/return-42`.
-The provider deduplicates by token, so that distinct token commits a second refund.
-Fixed v2 reads the legacy key when needed and validates it against the authorization.
-Key reuse with a different payload fails closed.
-
-**Two separate checks**
-
-- [Agent Breakpoint](https://github.com/aashishravindran/agent-breakpoint) supplies `agent_breakpoint.compat.langgraph_check` from the locked PyPI wheel. It inspects saved channels and resume nodes before replay (after completion on fresh runs). A separate test removes the old channel and requires a diagnostic.
-- The custom bridge in `demo.py` owns process death, snapshot copies, version selection and the gate. It checks the complete multiset of (authorization, order, integer cents), unchanged request, completion and claim against durable rows. Two explicitly authorized parts are valid. Matching only the total or counting rows per order would miss distinctions.
-
-These are two application schemas in one Python environment. This exercises one crash window with a local SQLite provider and a deterministic graph. It does not run the upstream git-ref CLI, test framework upgrades, model behavior, concurrent writers or provider token expiry.
-
-## Regression checks and CI
-
-```sh
+uv run --locked agent-breakpoint record --no-matrix -s good
+uv run --locked agent-breakpoint record --no-matrix -s bad
 uv run --locked python -m pytest -q
-uv run --locked ruff check
-uv run --locked ruff format --check
-uv run --locked python demo.py --gate broken   # expected exit 1
-uv run --locked python demo.py --gate fixed    # expected exit 0
 ```
 
-The default matrix exits 0 when it reproduces C and the safe cases pass. Each gate includes the fresh cases, the control and only the selected upgrade. [CI](.github/workflows/demo.yml) runs the tests and smoke demo and requires both exit codes.
+The leaf README also shows the normal application run and a short terminal walkthrough. The two records are real baseline grades: good is Tolerated, bad is Failed silently. Both record commands exit 0 in release 0.2.0; **pytest assertions gate correctness**. The bad input is a pre-seeded expected-negative fixture, so default CI stays green. These baseline-only examples do not claim fault-tolerance coverage.
 
-Prior work includes [Attest's Refund Desk](https://github.com/attest-framework/refund-desk) synthetic duplicate-refund replay and Agent Breakpoint's [toy graph](https://github.com/aashishravindran/agent-breakpoint/tree/main/examples/toy_graph). This experiment holds the crash snapshot constant while changing the reader.
+## The supporting checkpoint lesson
+
+The original advanced demo and all 14 regression cases are preserved in their independent folder. Its five-case output remains:
+
+| Case | State compatibility | Ledger rows | Claimed | Contract |
+| --- | --- | ---: | ---: | --- |
+| Fresh v1 | PASS | 1 | 1 | PASS |
+| Fresh v2 | PASS | 1 | 1 | PASS |
+| v1 resumes v1 | PASS | 1 | 1 | PASS |
+| Broken v2 resumes v1 | PASS | 2 | 1 | FAIL (expected) |
+| Fixed v2 resumes v1 | PASS | 1 | 1 | PASS |
+
+Structural compatibility does not prove business correctness. See the advanced walkthrough for the recorded snapshot and independent durable-effect audit. The legacy root invocation still works: `uv sync --locked && uv run --locked python demo.py`. Root dependencies exist only for that compatibility path; other frameworks are installed solely within their leaf examples.
+
+[CI](.github/workflows/demo.yml) verifies each workflow in a separate job, installs locked PyPI dependencies, runs real CLI commands where applicable, and retains synthetic CLI output and pytest JUnit. A passing job applies only to its listed workflow. Local validation on Python 3.12.13: 26 tests passed (14 advanced plus 4 per introductory example); each introductory suite took about 2–3 seconds after installation. Hosted results are available on the [Actions page](https://github.com/aashishravindran/agent-breakpoint-checkpoint-demo/actions).
+
+Related work: [Agent Breakpoint](https://github.com/aashishravindran/agent-breakpoint), its [framework support and limitations](https://github.com/aashishravindran/agent-breakpoint/blob/main/docs/frameworks.md), and [Attest Refund Desk](https://github.com/attest-framework/refund-desk). These examples make no claim of unique underlying ideas or production validation. Optional Pydantic AI and Claude examples are out of scope and are not presented as implemented.

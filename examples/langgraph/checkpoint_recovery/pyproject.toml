@@ -1,0 +1,15 @@
+[project]
+name = "agent-breakpoint-checkpoint-demo"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "agent-breakpoint[langgraph]==0.2.0",
+  "langgraph-checkpoint-sqlite>=3.1.3",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.11"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

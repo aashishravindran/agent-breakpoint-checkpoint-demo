@@ -9,3 +9,7 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.11"]
+
+[tool.pytest.ini_options]
+pythonpath = ["examples/langgraph/checkpoint_recovery"]
+testpaths = ["examples/langgraph/checkpoint_recovery/tests"]

@@ -9,3 +9,5 @@ __pycache__/
 *.key
 credentials*
 .agent-breakpoint/
+.local-demo/
+reports/

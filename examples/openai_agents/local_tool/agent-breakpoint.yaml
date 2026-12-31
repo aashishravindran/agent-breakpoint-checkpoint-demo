@@ -1,0 +1,20 @@
+# Call the normal app; no harness-specific entry point.
+entrypoint: app:run
+# Each trial receives its own disposable filesystem sandbox.
+args: {data_dir: "{sandbox}/data"}
+# Report unvisited branches honestly; these examples grade baselines only.
+coverage: {min: 1.0, on_low: warn}
+tiers:
+  quick: {runs: 1, max_cells: 0, steps: false}
+scenarios:
+  # Correct starting data must satisfy the independently defined output contract.
+  - name: good
+    task: {prompt: "Run the local workflow"}
+    seed: checks:good
+    invariants: [checks:correct]
+    expect: {visits: ['Parcel', 'lookup']}
+  # Intentionally inconsistent fixture must be detected; not a production fault.
+  - name: bad
+    task: {prompt: "Run the local workflow"}
+    seed: checks:bad
+    invariants: [checks:correct]
